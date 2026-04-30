@@ -1,0 +1,171 @@
+    -- MySQL Workbench Forward Engineering
+
+SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0;
+SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0;
+SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION';
+
+-- -----------------------------------------------------
+-- Schema Ventas
+-- -----------------------------------------------------
+
+-- -----------------------------------------------------
+-- Schema Ventas
+-- -----------------------------------------------------
+CREATE SCHEMA IF NOT EXISTS `Ventas` DEFAULT CHARACTER SET utf8 ;
+USE `Ventas` ;
+
+-- -----------------------------------------------------
+-- Table `Ventas`.`Direccion`
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `Ventas`.`Direccion` (
+  `idDireccion` INT NOT NULL,
+  `calle` VARCHAR(15) NULL,
+  `numero` INT(15) NULL,
+  `comuna` VARCHAR(45) NULL,
+  `ciudad` VARCHAR(45) NULL,
+  PRIMARY KEY (`idDireccion`))
+ENGINE = InnoDB;
+
+
+-- -----------------------------------------------------
+-- Table `Ventas`.`Proveedor`
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `Ventas`.`Proveedor` (
+  `RUT` INT NOT NULL,
+  `nombre` VARCHAR(45) NULL,
+  `IDdireccion` INT NULL,
+  `telefono` INT(15) NULL,
+  `paginaWeb` VARCHAR(45) NULL,
+  PRIMARY KEY (`RUT`),
+  INDEX `Proveedores IDDireccion_idx` (`IDdireccion` ASC) VISIBLE,
+  CONSTRAINT `FK Proveedores IDDireccion`
+    FOREIGN KEY (`IDdireccion`)
+    REFERENCES `Ventas`.`Direccion` (`idDireccion`)
+    ON DELETE NO ACTION
+    ON UPDATE NO ACTION)
+ENGINE = InnoDB;
+
+
+-- -----------------------------------------------------
+-- Table `Ventas`.`Cliente`
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `Ventas`.`Cliente` (
+  `RUT` INT NOT NULL,
+  `nombre` VARCHAR(45) NULL,
+  `IdDireccion` INT NULL,
+  `telefono` INT NULL,
+  `paginaWeb` VARCHAR(45) NULL,
+  PRIMARY KEY (`RUT`),
+  INDEX `FK Cliente IdDireccion_idx` (`IdDireccion` ASC) VISIBLE,
+  CONSTRAINT `FK Cliente IdDireccion`
+    FOREIGN KEY (`IdDireccion`)
+    REFERENCES `Ventas`.`Direccion` (`idDireccion`)
+    ON DELETE NO ACTION
+    ON UPDATE NO ACTION)
+ENGINE = InnoDB;
+
+
+-- -----------------------------------------------------
+-- Table `Ventas`.`Categoria`
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `Ventas`.`Categoria` (
+  `idCategoria` INT NOT NULL,
+  `nombre` VARCHAR(45) NULL,
+  `descripcion` VARCHAR(100) NULL,
+  PRIMARY KEY (`idCategoria`))
+ENGINE = InnoDB;
+
+
+-- -----------------------------------------------------
+-- Table `Ventas`.`Producto`
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `Ventas`.`Producto` (
+  `IDProducto` INT NOT NULL,
+  `nombre` VARCHAR(45) NULL,
+  `precioActual` DECIMAL NULL,
+  `Stock` INT NULL,
+  `IdProveedor` INT NULL,
+  `idCategoria` INT NULL,
+  PRIMARY KEY (`IDProducto`),
+  INDEX `FK Producto Proveedor_idx` (`IdProveedor` ASC) VISIBLE,
+  INDEX `FK Producto IdCategoria_idx` (`idCategoria` ASC) VISIBLE,
+  CONSTRAINT `FK Producto Proveedor`
+    FOREIGN KEY (`IdProveedor`)
+    REFERENCES `Ventas`.`Proveedor` (`RUT`)
+    ON DELETE NO ACTION
+    ON UPDATE NO ACTION,
+  CONSTRAINT `FK Producto IdCategoria`
+    FOREIGN KEY (`idCategoria`)
+    REFERENCES `Ventas`.`Categoria` (`idCategoria`)
+    ON DELETE NO ACTION
+    ON UPDATE NO ACTION)
+ENGINE = InnoDB;
+
+
+-- -----------------------------------------------------
+-- Table `Ventas`.`Venta`
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `Ventas`.`Venta` (
+  `idVenta` INT NOT NULL,
+  `fecha` DATE NULL,
+  `cliente` VARCHAR(45) NULL,
+  `descuento` DECIMAL NULL,
+  `montoFinal` DECIMAL NULL,
+  `idCliente` INT NULL,
+  PRIMARY KEY (`idVenta`),
+  INDEX `FK Venta idCliente_idx` (`idCliente` ASC) VISIBLE,
+  CONSTRAINT `FK Venta idCliente`
+    FOREIGN KEY (`idCliente`)
+    REFERENCES `Ventas`.`Cliente` (`RUT`)
+    ON DELETE NO ACTION
+    ON UPDATE NO ACTION)
+ENGINE = InnoDB;
+
+
+-- -----------------------------------------------------
+-- Table `Ventas`.`Telefono`
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `Ventas`.`Telefono` (
+  `idTelefono` INT NOT NULL,
+  `telefono1` INT NULL,
+  `telefono2` INT NULL,
+  `telefono3` INT NULL,
+  `IdCliente` INT NULL,
+  PRIMARY KEY (`idTelefono`),
+  INDEX `FK Telefono idTelefono_idx` (`IdCliente` ASC) VISIBLE,
+  CONSTRAINT `FK Telefono idTelefono`
+    FOREIGN KEY (`IdCliente`)
+    REFERENCES `Ventas`.`Cliente` (`RUT`)
+    ON DELETE NO ACTION
+    ON UPDATE NO ACTION)
+ENGINE = InnoDB;
+
+
+-- -----------------------------------------------------
+-- Table `Ventas`.`Producto_has_Venta`
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `Ventas`.`Producto_has_Venta` (
+  `Producto_IDProducto` INT NOT NULL,
+  `Venta_idVenta` INT NOT NULL,
+  `precioProducto` DECIMAL NULL,
+  `cantidad` INT NULL,
+  `montoTotal` DECIMAL NULL,
+  PRIMARY KEY (`Producto_IDProducto`, `Venta_idVenta`),
+  INDEX `fk_Producto_has_Venta_Venta1_idx` (`Venta_idVenta` ASC) VISIBLE,
+  INDEX `fk_Producto_has_Venta_Producto1_idx` (`Producto_IDProducto` ASC) VISIBLE,
+  CONSTRAINT `fk_Producto_has_Venta_Producto1`
+    FOREIGN KEY (`Producto_IDProducto`)
+    REFERENCES `Ventas`.`Producto` (`IDProducto`)
+    ON DELETE NO ACTION
+    ON UPDATE NO ACTION,
+  CONSTRAINT `fk_Producto_has_Venta_Venta1`
+    FOREIGN KEY (`Venta_idVenta`)
+    REFERENCES `Ventas`.`Venta` (`idVenta`)
+    ON DELETE NO ACTION
+    ON UPDATE NO ACTION)
+ENGINE = InnoDB;
+
+
+SET SQL_MODE=@OLD_SQL_MODE;
+SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS;
+SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS;
